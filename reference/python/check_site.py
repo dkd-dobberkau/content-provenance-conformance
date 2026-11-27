@@ -9,7 +9,8 @@ L2 a complete Record (cps_record.py); L3 a signature that verifies
 (verify_site.py); L4 a conforming Audit Endpoint (check_endpoint.py) and
 conforming Facts (check_facts.py). Levels are cumulative. Prints the level each
 Document reaches, what blocks the next one, and exits with 1 if a Document or
-the site claims a higher level than it reaches.
+the site claims a higher level than it reaches, and with 2 if it finds no
+Documents at all.
 """
 
 from __future__ import annotations
@@ -237,6 +238,12 @@ def main() -> int:
     arguments = parser.parse_args()
 
     result = check_site(arguments.site, http_fetch(arguments.insecure))
+    if not result.documents:
+        # Nothing was checked, so nothing conforms: a wrong URL must not pass.
+        print("ERROR: no Documents found in the Audit Endpoint or the XML sitemap", file=sys.stderr)
+        for finding in result.endpoint_findings:
+            print(f"  {finding}", file=sys.stderr)
+        return 2
     for document in result.documents:
         claim = f"claims L{document.claimed}" if document.claimed is not None else "claims no level"
         print(f"{LEVEL_NAMES[document.reached]:16} {document.url}  ({claim})")

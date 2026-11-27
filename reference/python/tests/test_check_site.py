@@ -121,3 +121,22 @@ def test_without_audit_endpoint_documents_come_from_the_sitemap_and_stop_at_leve
     assert [(d.url, d.reached) for d in result.documents] == [(PAGE, 2)]
     assert any("Audit Endpoint" in blocker for blocker in result.documents[0].blockers)
     assert result.claimed is None
+
+
+def run_main(monkeypatch, responses: dict[str, Response]) -> int:
+    import check_site
+
+    monkeypatch.setattr(check_site, "http_fetch", lambda insecure: lambda url: responses.get(url, Response(404, JSON_HEADERS, "{}")))
+    monkeypatch.setattr("sys.argv", ["check_site.py", SITE])
+    return check_site.main()
+
+
+def test_conforming_site_exits_with_zero(monkeypatch) -> None:
+    assert run_main(monkeypatch, site()) == 0
+
+
+def test_site_without_documents_exits_with_two(monkeypatch, capsys) -> None:
+    responses = site(endpoint=False, in_sitemap=False)
+
+    assert run_main(monkeypatch, responses) == 2
+    assert "no Documents" in capsys.readouterr().err

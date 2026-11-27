@@ -71,7 +71,7 @@ there is none, and checks the levels of Section 4 in turn:
 
 For each Document it prints the level reached and what blocks the next one.
 It exits with 1 if a Document or the Audit Endpoint claims a higher level than
-is reached. The three tools below give the details of a level.
+is reached, and with 2 if it finds no Documents (a wrong URL never passes). The three tools below give the details of a level.
 
 ## Checking an Audit Endpoint
 
