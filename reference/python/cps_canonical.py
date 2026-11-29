@@ -257,7 +257,7 @@ def origin_binding(record: dict[str, Any], document_url: str, html: str) -> str:
     url = record.get("url")
     if url is None:
         return "unbound"
-    if not isinstance(url, str) or _origin(url) != _origin(document_url):
+    if not isinstance(url, str) or origin(url) != origin(document_url):
         return "mismatch"
     return "bound" if url in (document_url, canonical_link(html, document_url)) else "mismatch"
 
@@ -272,7 +272,7 @@ def canonical_link(html: str, base_url: str) -> str | None:
     return None
 
 
-def _origin(url: str) -> tuple[str, str, int | None]:
+def origin(url: str) -> tuple[str, str, int | None]:
     parts = urlsplit(url)
     default_port = {"http": 80, "https": 443}.get(parts.scheme.lower())
     return parts.scheme.lower(), (parts.hostname or ""), parts.port or default_port

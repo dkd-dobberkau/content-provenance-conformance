@@ -9,6 +9,7 @@ Test material for implementations of the
 | --- | --- |
 | `vectors/canonicalization/` | Test vectors for Annex A: canonical text, content hash, canonical Record and Ed25519 signature |
 | `vectors/facts/` | Test vectors for Section 3.3: Facts in the Record, their fragment elements and the Web Annotation of each Fact |
+| `vectors/attestations/` | Draft for the next specification version: an identity attestation, the challenge response it rests on and the registry's DID document, all signed with the test key |
 | `vectors/keys/test-key.json` | The Ed25519 test key from RFC 8032, section 7.1, TEST 1. Public; never use it for real content |
 | `schemas/audit-endpoint.schema.json` | JSON Schema (2020-12) of the Audit Endpoint listing, its Document entries and the key resources (Section 3.4) |
 | `reference/python/` | Reference implementations of Annex A (`cps_canonical.py`), Section 3.1 (`cps_record.py`) and Section 3.3 (`cps_facts.py`), written for clarity rather than speed, and the site checks below |
@@ -48,6 +49,39 @@ uv run python verify_site.py https://project.ddev.site/ --insecure   # local cer
 
 It prints one line per document (`valid`, `invalid` with a reason, or
 `unsigned`) and exits with 1 if any signed document fails.
+
+### Identity attestations
+
+If the listing's `site` object carries `attestations`, `verify_site.py` also
+checks them and prints one line each, for example
+
+```
+identity: Content Provenance Specification demo, by did:web:cms-provenance.org:registry (domain and key control)
+```
+
+An attestation never changes the result of a document or the exit code. This
+follows a draft for the next specification version.
+
+## Operating a reference registry
+
+`registry.py` runs a registry as static files: it keeps its private keys in a
+state directory (default `~/.config/cps-registry`, mode 0600) and writes
+`did.json`, `index.json`, `revoked.json` and `attestations/` to an output
+directory that is published as is.
+
+```bash
+cd reference/python
+uv run python registry.py keygen
+uv run python registry.py did-document --out ../../../cms-provenance.org/registry
+uv run python registry.py challenge https://demo.example
+# the site publishes a response signed with its site key at
+# /.well-known/content-provenance/registry-challenge, then:
+uv run python registry.py attest https://demo.example --name "Demo" --id https://example.org/ --out ../../../cms-provenance.org/registry
+uv run python registry.py revoke https://cms-provenance.org/registry/attestations/demo.example.json --out ../../../cms-provenance.org/registry
+```
+
+The registry checks control of the domain and possession of the site key, not
+the legal identity of the publisher; the attestation says so.
 
 ## Checking the conformance level of a site
 

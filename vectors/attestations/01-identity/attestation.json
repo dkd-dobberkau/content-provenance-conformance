@@ -1,0 +1,38 @@
+{
+  "@context": [
+    "https://schema.org",
+    "https://cms-provenance.org/ns/v1"
+  ],
+  "@type": "ProvenanceAttestation",
+  "@id": "https://registry.example/attestations/example.org.json",
+  "attestationType": "identity",
+  "issuer": "did:web:registry.example",
+  "subject": {
+    "site": "https://example.org",
+    "keys": [
+      {
+        "keyId": "cps-test-rfc8032-1",
+        "publicKeyJwk": {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "x": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo"
+        }
+      }
+    ]
+  },
+  "statement": {
+    "publisher": {
+      "name": "Example publisher",
+      "@id": "https://example.org/about"
+    },
+    "method": "https://cms-provenance.org/ns/v1#domainAndKeyControl",
+    "comment": "Test vector; the key is public."
+  },
+  "issuedAt": "2026-11-30T10:05:00Z",
+  "validUntil": "2027-11-30T10:05:00Z",
+  "signature": {
+    "algorithm": "Ed25519",
+    "keyId": "did:web:registry.example#key-1",
+    "signatureValue": "PQSG56Wb7lFz5mRG8tBTtWNgcuBPJix3uMEI31oy0sr8G-eUIF2RcUaeHJfiVimaW3LyITBRGQjkEKlAbTi_DQ"
+  }
+}

@@ -170,9 +170,9 @@ def links(header: str, base: str) -> dict[str, str]:
 
 
 def accept_for(url: str) -> str:
-    """The Accept header for a request: JSON below the Audit Endpoint, otherwise
+    """The Accept header for a request: JSON below the Audit Endpoint and for .json files, otherwise
     text/html, the request Annex A.1 names for fetching a Document."""
-    return "application/json" if AUDIT_PATH in url else "text/html"
+    return "application/json" if AUDIT_PATH in url or url.split("?", 1)[0].endswith(".json") else "text/html"
 
 
 def http_fetch(insecure: bool = False, user_agent: str = "cps-check-endpoint/0.4") -> Fetch:

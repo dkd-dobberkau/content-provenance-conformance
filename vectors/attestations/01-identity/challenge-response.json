@@ -1,0 +1,12 @@
+{
+  "@type": "RegistryChallengeResponse",
+  "registry": "did:web:registry.example",
+  "site": "https://example.org",
+  "nonce": "c2lnbmVkLWNoYWxsZW5nZS1ub25jZQ",
+  "issuedAt": "2026-11-30T10:00:00Z",
+  "signature": {
+    "algorithm": "Ed25519",
+    "keyId": "cps-test-rfc8032-1",
+    "signatureValue": "CvAgooPlIgw0_qywoa-TSvvo5Cn9pGVYYZw0sIvCIeXlxVUZBZKnQ722zKgmJXApC735aKhWDBKXyPQdJVJJBQ"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "canonicalChallengeResponse": "{\"@type\":\"RegistryChallengeResponse\",\"issuedAt\":\"2026-11-30T10:00:00Z\",\"nonce\":\"c2lnbmVkLWNoYWxsZW5nZS1ub25jZQ\",\"registry\":\"did:web:registry.example\",\"site\":\"https://example.org\"}",
+  "canonicalChallengeResponseSha256": "3feee4e2b944c7bf635cfefcf2c8dc9d4bf01ac2c3ccb1653c1e307c1b2db4b9",
+  "canonicalAttestation": "{\"@context\":[\"https://schema.org\",\"https://cms-provenance.org/ns/v1\"],\"@id\":\"https://registry.example/attestations/example.org.json\",\"@type\":\"ProvenanceAttestation\",\"attestationType\":\"identity\",\"issuedAt\":\"2026-11-30T10:05:00Z\",\"issuer\":\"did:web:registry.example\",\"statement\":{\"comment\":\"Test vector; the key is public.\",\"method\":\"https://cms-provenance.org/ns/v1#domainAndKeyControl\",\"publisher\":{\"@id\":\"https://example.org/about\",\"name\":\"Example publisher\"}},\"subject\":{\"keys\":[{\"keyId\":\"cps-test-rfc8032-1\",\"publicKeyJwk\":{\"crv\":\"Ed25519\",\"kty\":\"OKP\",\"x\":\"11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo\"}}],\"site\":\"https://example.org\"},\"validUntil\":\"2027-11-30T10:05:00Z\"}",
+  "canonicalAttestationSha256": "e5cba74349d9b6aaefd66df5df43f789fd04510aef123c595099e833fc157740"
+}
