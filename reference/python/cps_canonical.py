@@ -14,6 +14,7 @@ import json
 import unicodedata
 from collections.abc import Iterator
 from typing import Any
+from urllib.parse import urljoin, urlsplit
 
 import html5lib
 from cryptography.hazmat.primitives.asymmetric.ed25519 import (
@@ -246,6 +247,35 @@ def verify(html: str, record: dict[str, Any], public_key: Ed25519PublicKey) -> b
     except Exception:  # cryptography raises InvalidSignature; malformed input raises others
         return False
     return True
+
+
+def origin_binding(record: dict[str, Any], document_url: str, html: str) -> str:
+    """A.5.2 step 2: "bound", "unbound" (no url, Draft 0.4 Record) or "mismatch".
+
+    document_url is the URL the Document was fetched from, after redirects.
+    """
+    url = record.get("url")
+    if url is None:
+        return "unbound"
+    if not isinstance(url, str) or _origin(url) != _origin(document_url):
+        return "mismatch"
+    return "bound" if url in (document_url, canonical_link(html, document_url)) else "mismatch"
+
+
+def canonical_link(html: str, base_url: str) -> str | None:
+    """The absolute URL of the first <link rel="canonical">, if any."""
+    document = html5lib.parse(html, treebuilder="etree", namespaceHTMLElements=False)
+    for element in _elements(document):
+        rel = element.attrib.get("rel", "").lower().split() if _local_name(element) == "link" else []
+        if "canonical" in rel and element.attrib.get("href"):
+            return urljoin(base_url, element.attrib["href"].strip())
+    return None
+
+
+def _origin(url: str) -> tuple[str, str, int | None]:
+    parts = urlsplit(url)
+    default_port = {"http": 80, "https": 443}.get(parts.scheme.lower())
+    return parts.scheme.lower(), (parts.hostname or ""), parts.port or default_port
 
 
 def find_record(html: str) -> dict[str, Any] | None:

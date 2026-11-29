@@ -115,3 +115,14 @@ def test_record_inside_graph_or_array_is_not_found() -> None:
     for wrapped in (f'{{"@context": "https://schema.org", "@graph": [{record}]}}', f"[{record}]"):
         html = f'<html><head><script type="application/ld+json">{wrapped}</script></head><body></body></html>'
         assert cps_canonical.find_record(html) is None
+
+
+def test_origin_binding() -> None:
+    page = '<html><head><link rel="canonical" href="/a"></head><body></body></html>'
+    record = {"url": "https://example.org/a"}
+    assert cps_canonical.origin_binding(record, "https://example.org/a", "") == "bound"
+    assert cps_canonical.origin_binding(record, "https://example.org/a?utm=x", page) == "bound"
+    assert cps_canonical.origin_binding(record, "https://example.org/b", "") == "mismatch"
+    assert cps_canonical.origin_binding(record, "http://example.org/a", "") == "mismatch"
+    assert cps_canonical.origin_binding(record, "https://copy.example/a", page) == "mismatch"
+    assert cps_canonical.origin_binding({}, "https://example.org/a", "") == "unbound"

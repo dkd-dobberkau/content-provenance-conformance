@@ -27,8 +27,8 @@ from check_endpoint import accept_for
 
 AUDIT_PATH = "/.well-known/content-provenance"
 
-# fetch(url) -> (body, Link header value)
-Fetch = Callable[[str], tuple[str, str]]
+# fetch(url) -> (body, Link header value) or (body, Link header value, URL after redirects)
+Fetch = Callable[[str], tuple[str, ...]]
 
 
 @dataclass(frozen=True)
@@ -57,12 +57,16 @@ def _verify_entry(entry: dict, keys: dict[str, Ed25519PublicKey], fetch: Fetch) 
     if "signature" not in entry:
         return Result(url, "unsigned")
 
-    html, _ = fetch(url)
+    response = fetch(url)
+    html, final_url = response[0], response[2] if len(response) > 2 else url
     record = cps_canonical.find_record(html)
     if record is None:
         return Result(url, "invalid", "page has no provenance record")
     if record.get("@id") != entry.get("@id"):
         return Result(url, "invalid", "record identifier differs from the audit listing")
+    binding = cps_canonical.origin_binding(record, final_url, html)
+    if binding == "mismatch":
+        return Result(url, "invalid", "record url does not belong to the fetched page")
     key = keys.get(record.get("signature", {}).get("keyId", ""))
     if key is None:
         return Result(url, "invalid", "signing key is not published")
@@ -70,7 +74,7 @@ def _verify_entry(entry: dict, keys: dict[str, Ed25519PublicKey], fetch: Fetch) 
         return Result(url, "invalid", "content hash does not match the delivered page")
     if not cps_canonical.verify(html, record, key):
         return Result(url, "invalid", "signature does not verify")
-    return Result(url, "valid")
+    return Result(url, "valid", "not bound to its origin (record has no url)" if binding == "unbound" else "")
 
 
 def _load_keys(keys_url: str, fetch: Fetch) -> dict[str, Ed25519PublicKey]:
@@ -95,7 +99,7 @@ def http_fetch(insecure: bool = False) -> Fetch:
     def fetch(url: str) -> tuple[str, str]:
         request = urllib.request.Request(url, headers={"User-Agent": "cps-verify-site/0.3", "Accept": accept_for(url)})
         with urllib.request.urlopen(request, context=context, timeout=30) as response:
-            return response.read().decode("utf-8"), response.headers.get("Link", "")
+            return response.read().decode("utf-8"), response.headers.get("Link", ""), response.geturl()
 
     return fetch
 

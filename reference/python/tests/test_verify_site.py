@@ -36,3 +36,45 @@ def test_changed_page_is_reported_invalid() -> None:
     results = verify_site(SITE, responses.__getitem__)
     assert results[0].status == "invalid"
     assert "content hash" in results[0].detail
+
+
+URL_VECTOR = vectors.CANONICALIZATION / "09-record-url"
+
+
+def bound_site(page_url: str, final_url: str | None = None) -> dict[str, tuple[str, ...]]:
+    """A site serving the signed Record of the url vector at page_url."""
+    signed = json.loads((URL_VECTOR / "expected.json").read_text())["signedRecord"]
+    _, key_id, public_hex = vectors.test_key()
+    x = base64.urlsafe_b64encode(bytes.fromhex(public_hex)).rstrip(b"=").decode()
+    origin = page_url.split("/", 3)
+    origin = f"{origin[0]}//{origin[2]}"
+    page = (URL_VECTOR / "input.html").read_text().replace("</head>", f'<script type="application/ld+json">{json.dumps(signed)}</script></head>')
+    listing = {"site": {"keys": f"{origin}/keys"}, "documents": [{"url": page_url, "@id": signed["@id"], "signature": signed["signature"]}]}
+    return {
+        f"{origin}/.well-known/content-provenance": (json.dumps(listing), ""),
+        f"{origin}/keys": (json.dumps({"keys": [{"keyId": key_id, "publicKeyJwk": {"kty": "OKP", "crv": "Ed25519", "x": x}}]}), ""),
+        page_url: (page, "", final_url or page_url),
+    }
+
+
+def test_record_without_url_is_valid_but_reported_unbound() -> None:
+    results = verify_site(SITE, fake_site((VECTOR / "input.html").read_text()).__getitem__)
+    assert results[0].status == "valid"
+    assert "not bound" in results[0].detail
+
+
+def test_record_with_url_is_valid_on_its_origin() -> None:
+    results = verify_site(SITE, bound_site(f"{SITE}/a").__getitem__)
+    assert (results[0].status, results[0].detail) == ("valid", "")
+
+
+def test_record_copied_to_another_origin_is_invalid() -> None:
+    other = "https://copy.example"
+    results = verify_site(other, bound_site(f"{other}/a").__getitem__)
+    assert results[0].status == "invalid"
+    assert "record url" in results[0].detail
+
+
+def test_record_url_is_compared_after_redirects() -> None:
+    results = verify_site(SITE, bound_site(f"{SITE}/", final_url=f"{SITE}/a").__getitem__)
+    assert results[0].status == "valid"
