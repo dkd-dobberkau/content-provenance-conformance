@@ -23,6 +23,7 @@ from dataclasses import dataclass
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 import cps_canonical
+from check_endpoint import accept_for
 
 AUDIT_PATH = "/.well-known/content-provenance"
 
@@ -92,7 +93,7 @@ def http_fetch(insecure: bool = False) -> Fetch:
     context = ssl._create_unverified_context() if insecure else None
 
     def fetch(url: str) -> tuple[str, str]:
-        request = urllib.request.Request(url, headers={"User-Agent": "cps-verify-site/0.3"})
+        request = urllib.request.Request(url, headers={"User-Agent": "cps-verify-site/0.3", "Accept": accept_for(url)})
         with urllib.request.urlopen(request, context=context, timeout=30) as response:
             return response.read().decode("utf-8"), response.headers.get("Link", "")
 

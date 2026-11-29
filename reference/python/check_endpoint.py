@@ -169,11 +169,17 @@ def links(header: str, base: str) -> dict[str, str]:
     return links
 
 
+def accept_for(url: str) -> str:
+    """The Accept header for a request: JSON below the Audit Endpoint, otherwise
+    text/html, the request Annex A.1 names for fetching a Document."""
+    return "application/json" if AUDIT_PATH in url else "text/html"
+
+
 def http_fetch(insecure: bool = False, user_agent: str = "cps-check-endpoint/0.4") -> Fetch:
     context = ssl._create_unverified_context() if insecure else None
 
     def fetch(url: str) -> Response:
-        request = urllib.request.Request(url, headers={"User-Agent": user_agent, "Accept": "application/json"})
+        request = urllib.request.Request(url, headers={"User-Agent": user_agent, "Accept": accept_for(url)})
         try:
             with urllib.request.urlopen(request, context=context, timeout=30) as response:
                 return Response(response.status, {k.lower(): v for k, v in response.headers.items()}, response.read().decode("utf-8"))

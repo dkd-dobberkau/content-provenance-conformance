@@ -108,3 +108,10 @@ def test_record_is_found_by_its_context() -> None:
         "@context": ["https://schema.org", "https://cms-provenance.org/ns/v1"],
         "@id": "urn:x",
     }
+
+
+def test_record_inside_graph_or_array_is_not_found() -> None:
+    record = '{"@context": ["https://schema.org", "https://cms-provenance.org/ns/v1"], "@id": "urn:x"}'
+    for wrapped in (f'{{"@context": "https://schema.org", "@graph": [{record}]}}', f"[{record}]"):
+        html = f'<html><head><script type="application/ld+json">{wrapped}</script></head><body></body></html>'
+        assert cps_canonical.find_record(html) is None
