@@ -42,7 +42,7 @@ def verify_site(base_url: str, fetch: Fetch) -> list[Result]:
     listing_url = base_url.rstrip("/") + AUDIT_PATH
     entries, keys_url = [], None
     while listing_url:
-        body, link = fetch(listing_url)
+        body, link = fetch(listing_url)[:2]
         listing = json.loads(body)
         keys_url = keys_url or listing.get("site", {}).get("keys")
         entries.extend(listing.get("documents", []))
@@ -78,7 +78,7 @@ def _verify_entry(entry: dict, keys: dict[str, Ed25519PublicKey], fetch: Fetch) 
 
 
 def _load_keys(keys_url: str, fetch: Fetch) -> dict[str, Ed25519PublicKey]:
-    body, _ = fetch(keys_url)
+    body = fetch(keys_url)[0]
     keys = {}
     for key in json.loads(body).get("keys", []):
         jwk = key.get("publicKeyJwk", {})
@@ -96,7 +96,7 @@ def _next_link(link_header: str) -> str | None:
 def http_fetch(insecure: bool = False) -> Fetch:
     context = ssl._create_unverified_context() if insecure else None
 
-    def fetch(url: str) -> tuple[str, str]:
+    def fetch(url: str) -> tuple[str, str, str]:
         request = urllib.request.Request(url, headers={"User-Agent": "cps-verify-site/0.3", "Accept": accept_for(url)})
         with urllib.request.urlopen(request, context=context, timeout=30) as response:
             return response.read().decode("utf-8"), response.headers.get("Link", ""), response.geturl()

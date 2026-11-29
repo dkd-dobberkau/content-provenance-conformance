@@ -78,3 +78,15 @@ def test_record_copied_to_another_origin_is_invalid() -> None:
 def test_record_url_is_compared_after_redirects() -> None:
     results = verify_site(SITE, bound_site(f"{SITE}/", final_url=f"{SITE}/a").__getitem__)
     assert results[0].status == "valid"
+
+
+def test_fetch_returning_the_final_url_everywhere_works() -> None:
+    """http_fetch returns (body, Link, final URL) for every request, not only for pages."""
+    responses = fake_site((VECTOR / "input.html").read_text())
+
+    def fetch(url: str) -> tuple[str, str, str]:
+        body, link = responses[url][:2]
+        return body, link, url
+
+    results = verify_site(SITE, fetch)
+    assert [(r.url, r.status) for r in results] == [(f"{SITE}/a", "valid"), (f"{SITE}/b", "unsigned")]
