@@ -336,9 +336,6 @@
         "issuedAt": {
           "$ref": "#/$defs/dateTime"
         },
-        "validUntil": {
-          "$ref": "#/$defs/dateTime"
-        },
         "signature": {
           "type": "object",
           "required": [
@@ -357,6 +354,9 @@
               "type": "string"
             }
           }
+        },
+        "expires": {
+          "$ref": "#/$defs/dateTime"
         }
       }
     }

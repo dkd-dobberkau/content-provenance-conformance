@@ -64,7 +64,7 @@ def attestation_vector() -> dict[str, Any]:
         publisher={"name": "Example publisher", "@id": "https://example.org/about"},
         comment="Test vector; the key is public.",
         issued_at="2026-11-30T10:05:00Z",
-        valid_until="2027-11-30T10:05:00Z",
+        expires="2027-11-30T10:05:00Z",
         private_key=private_key,
         key_id=f"{VECTOR_REGISTRY}#key-1",
     )

@@ -162,7 +162,7 @@ def identity_attestation(
     publisher: dict[str, str],
     comment: str,
     issued_at: str,
-    valid_until: str,
+    expires: str,
     private_key: Ed25519PrivateKey,
     key_id: str,
     method: str = DOMAIN_AND_KEY_CONTROL,
@@ -178,7 +178,7 @@ def identity_attestation(
             "subject": {"site": site, "keys": keys},
             "statement": {"publisher": publisher, "method": method, "comment": comment},
             "issuedAt": issued_at,
-            "validUntil": valid_until,
+            "expires": expires,
         },
         private_key,
         key_id,
@@ -222,11 +222,11 @@ def check_identity(
     if not verify_object(attestation, key):
         return IdentityCheck(False, "signature does not verify")
 
-    issued_at, valid_until = _time(attestation.get("issuedAt")), _time(attestation.get("validUntil"))
-    if issued_at is None or valid_until is None:
-        return IdentityCheck(False, "issuedAt or validUntil is not an RFC 3339 date-time")
-    if not issued_at <= now < valid_until:
-        return IdentityCheck(False, f"not valid at this time (valid until {attestation['validUntil']})")
+    issued_at, expires = _time(attestation.get("issuedAt")), _time(attestation.get("expires"))
+    if issued_at is None or expires is None:
+        return IdentityCheck(False, "issuedAt or expires is not an RFC 3339 date-time")
+    if not issued_at <= now < expires:
+        return IdentityCheck(False, f"not valid at this time (expires {attestation['expires']})")
     if revoked is not None and attestation.get("@id") in revoked:
         return IdentityCheck(False, "revoked by the issuer")
 

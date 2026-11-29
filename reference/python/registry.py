@@ -127,7 +127,7 @@ def attest(site: str, name: str, publisher_id: str, out: Path, state: Path, did:
         publisher={"name": name, "@id": publisher_id},
         comment=COMMENT,
         issued_at=cps_attestation.format_time(now),
-        valid_until=cps_attestation.format_time(now + timedelta(days=valid_days)),
+        expires=cps_attestation.format_time(now + timedelta(days=valid_days)),
         private_key=private_key,
         key_id=f"{did}#{fragment}",
     )
@@ -154,7 +154,7 @@ def _update_index(out: Path, attestation: dict[str, Any]) -> None:
         "@id": attestation["@id"],
         "site": attestation["subject"]["site"],
         "issuedAt": attestation["issuedAt"],
-        "validUntil": attestation["validUntil"],
+        "expires": attestation["expires"],
     })
     _write_json(path, {"attestations": sorted(entries, key=lambda entry: entry["@id"])})
 
@@ -233,7 +233,7 @@ def main() -> int:
         elif arguments.command == "attest":
             attestation = attest(arguments.site, arguments.name, arguments.id, arguments.out, arguments.state,
                                  arguments.did, arguments.base, http_json(arguments.insecure), arguments.valid_days)
-            print(f"wrote {attestation['@id']} (valid until {attestation['validUntil']})")
+            print(f"wrote {attestation['@id']} (expires {attestation['expires']})")
         elif arguments.command == "revoke":
             revoke(arguments.attestation_id, arguments.out)
             print(f"revoked {arguments.attestation_id}")
