@@ -76,8 +76,11 @@ def _verify_entry(entry: dict, keys: dict[str, Ed25519PublicKey], fetch: Fetch) 
         return Result(url, "invalid", "content hash does not match the delivered page")
     if not cps_canonical.verify(html, record, key):
         return Result(url, "invalid", "signature does not verify")
-    detail = "not bound to its origin (record has no url)" if binding == "unbound" else ""
-    return Result(url, "valid", detail, record["signature"]["keyId"])
+    key_id = record["signature"]["keyId"]
+    notes = ["not bound to its origin (record has no url)"] if binding == "unbound" else []
+    if cps_canonical.key_owner(key_id, final_url) == "foreign":
+        notes.append(f"signing key belongs to {key_id.split('#', 1)[0]}, not to this site (not signed from Draft 0.5)")
+    return Result(url, "valid", "; ".join(notes), key_id)
 
 
 def _load_keys(keys_url: str, fetch: Fetch) -> dict[str, Ed25519PublicKey]:

@@ -1,0 +1,36 @@
+{
+  "fetchUrl": "https://a.example/gate",
+  "keyPath": "/.well-known/content-provenance/keys/did%3Aweb%3Aregistry.example%23a-example-1",
+  "canonicalRecordSha256": "d4a98fa6a6602e33a243207167e44ce469e24ab6ce121fd05f850b74cd171132",
+  "signedRecord": {
+    "@context": [
+      "https://schema.org",
+      "https://cms-provenance.org/ns/v1"
+    ],
+    "@type": "WebPage",
+    "@id": "urn:uuid:00000000-0000-4000-8000-000000000503",
+    "headline": "Gate of the old museum",
+    "author": [
+      {
+        "@type": "Person",
+        "@id": "https://orcid.org/0000-0002-1825-0097",
+        "name": "Josiah Carberry"
+      }
+    ],
+    "datePublished": "2026-12-01T09:00:00Z",
+    "lastSubstantiveRevision": "2026-12-01T09:00:00Z",
+    "generator": "CPS Draft 0.5 proposal vectors",
+    "cpsConformance": 3,
+    "key": "https://a.example/.well-known/content-provenance/keys/did%3Aweb%3Aregistry.example%23a-example-1",
+    "contentHash": "sha256:2042fb0f00c597f6673cf988912fdd964013aaa37a7514c94615af3969d7b231",
+    "url": "https://a.example/gate",
+    "signature": {
+      "algorithm": "Ed25519",
+      "keyId": "did:web:registry.example#a-example-1",
+      "signatureValue": "xNXWltDp5I0GRXPZ6sIzPog2jZzRoIqTKGJujVVj-S2xr7m3QfldFuniWWeWNwrruK2CZXOaJhvDphgRw-0kCw"
+    }
+  },
+  "valid": true,
+  "bound": true,
+  "controllerCheck": "match"
+}

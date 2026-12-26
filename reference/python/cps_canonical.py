@@ -14,7 +14,7 @@ import json
 import unicodedata
 from collections.abc import Iterator
 from typing import Any
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 import html5lib
 from cryptography.hazmat.primitives.asymmetric.ed25519 import (
@@ -276,6 +276,28 @@ def origin(url: str) -> tuple[str, str, int | None]:
     parts = urlsplit(url)
     default_port = {"http": 80, "https": 443}.get(parts.scheme.lower())
     return parts.scheme.lower(), (parts.hostname or ""), parts.port or default_port
+
+
+def key_owner(key_id: str, document_url: str) -> str:
+    """Whose key signed a Record: "site", "foreign" or "legacy".
+
+    A keyId that is a did:web DID URL belongs to the site if its DID is the
+    site's DID, did:web: followed by the host of the Document (a port written
+    as %3A and the number). A key of any other DID is "foreign"; from Draft 0.5
+    it does not make a Record signed. A keyId that is not a DID URL is
+    "legacy" (Draft 0.4) and has no owner to check.
+    """
+    if not key_id.startswith("did:web:"):
+        return "legacy"
+    did = key_id.split("#", 1)[0].removeprefix("did:web:")
+    if ":" in did:  # a path: the DID of something on the host, not of the site
+        return "foreign"
+    host, _, port = unquote(did).partition(":")
+    if not host or (port and not port.isdigit()):
+        return "foreign"
+    scheme, document_host, document_port = origin(document_url)
+    key_port = int(port) if port else {"http": 80, "https": 443}.get(scheme)
+    return "site" if (host.lower(), key_port) == (document_host, document_port) else "foreign"
 
 
 def find_record(html: str) -> dict[str, Any] | None:

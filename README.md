@@ -9,7 +9,7 @@ Test material for implementations of the
 | --- | --- |
 | `vectors/canonicalization/` | Test vectors for Annex A: canonical text, content hash, canonical Record and Ed25519 signature |
 | `vectors/facts/` | Test vectors for Section 3.3: Facts in the Record, their fragment elements and the Web Annotation of each Fact |
-| `vectors/binding/` | Test vectors for the `url` member of a signed Record: a bound Record, and the same Record replayed from a second origin (contributed by Tom Cranstoun) |
+| `vectors/binding/` | Test vectors for the `url` member of a signed Record: a bound Record, the same Record replayed from a second origin, and a key held by another host as a counterexample (contributed by Tom Cranstoun) |
 | `vectors/attestations/` | Draft for the next specification version: an identity attestation, the challenge response it rests on and the registry's DID document, all signed with the test key |
 | `vectors/keys/test-key.json` | The Ed25519 test key from RFC 8032, section 7.1, TEST 1. Public; never use it for real content |
 | `schemas/audit-endpoint.schema.json` | JSON Schema (2020-12) of the Audit Endpoint listing, its Document entries and the key resources (Section 3.4) |

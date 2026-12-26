@@ -1,0 +1,16 @@
+{
+  "keys": [
+    {
+      "keyId": "did:web:registry.example#a-example-1",
+      "algorithm": "Ed25519",
+      "publicKeyJwk": {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "x": "PUAXw-hDiVqStwqnTRt-vJyYLM8uxJaMwM1V8Sr0Zgw"
+      },
+      "createdAt": "2026-12-01T00:00:00Z",
+      "retiredAt": null,
+      "controller": "did:web:registry.example"
+    }
+  ]
+}

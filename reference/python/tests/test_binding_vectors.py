@@ -43,7 +43,7 @@ def test_binding_matches_the_expected_verdict(vector: Path) -> None:
     html, record, _, expected = served(vector)
     binding = cps_canonical.origin_binding(record, expected["fetchUrl"], html)
     assert (binding == "bound") is expected["bound"]
-    assert (binding != "mismatch") is expected["valid"]
+    assert (binding != "mismatch") is expected.get("valid", True)
 
 
 @pytest.mark.parametrize("vector", VECTOR_DIRS, ids=IDS)
@@ -75,6 +75,30 @@ def test_verify_site_reports_the_expected_verdict(vector: Path) -> None:
 
     [result] = verify_site(base, lambda url: (responses[url], "", url))
 
-    assert (result.status == "valid") is expected["valid"]
-    if not expected["valid"]:
+    assert (result.status == "valid") is expected.get("valid", expected.get("draft04StepsPass"))
+    if result.status == "invalid":
         assert result.detail == "record url does not belong to the fetched page"
+    if expected.get("keyBelongsToHost") is False:
+        assert f"belongs to {expected['keyOwner']}" in result.detail
+
+
+@pytest.mark.parametrize("vector", VECTOR_DIRS, ids=IDS)
+def test_key_owner_matches_the_expected_verdict(vector: Path) -> None:
+    _, record, _, expected = served(vector)
+    owner = cps_canonical.key_owner(record["signature"]["keyId"], expected["fetchUrl"])
+    if "keyBelongsToHost" not in expected:
+        assert owner in ("site", "legacy")
+    else:
+        assert (owner == "site") is expected["keyBelongsToHost"]
+
+
+def test_key_owner() -> None:
+    owner = cps_canonical.key_owner
+    assert owner("did:web:example.org#site-key-1", "https://example.org/a") == "site"
+    assert owner("did:web:example.org%3A8443#k", "https://example.org:8443/a") == "site"
+    assert owner("did:web:example.org#k", "https://example.org:443/a") == "site"
+    assert owner("did:web:EXAMPLE.org#k", "https://example.org/a") == "site"
+    assert owner("did:web:registry.example#k", "https://example.org/a") == "foreign"
+    assert owner("did:web:example.org%3A8443#k", "https://example.org/a") == "foreign"
+    assert owner("did:web:example.org:registry#k", "https://example.org/a") == "foreign"
+    assert owner("site-key-2026-11", "https://example.org/a") == "legacy"
