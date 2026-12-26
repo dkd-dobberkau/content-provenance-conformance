@@ -1,0 +1,8 @@
+{
+  "fetchUrl": "https://b.example/gate",
+  "note": "Every Draft 0.4 step succeeds; the url binding fails, so the Record is treated as unsigned.",
+  "draft04StepsPass": true,
+  "valid": false,
+  "bound": false,
+  "reason": "treated as unsigned: url https://a.example/gate is not the fetched URL https://b.example/gate"
+}

@@ -1,0 +1,35 @@
+{
+  "fetchUrl": "https://a.example/gate",
+  "canonicalRecord": "{\"@context\":[\"https://schema.org\",\"https://cms-provenance.org/ns/v1\"],\"@id\":\"urn:uuid:00000000-0000-4000-8000-000000000501\",\"@type\":\"WebPage\",\"author\":[{\"@id\":\"https://orcid.org/0000-0002-1825-0097\",\"@type\":\"Person\",\"name\":\"Josiah Carberry\"}],\"contentHash\":\"sha256:2042fb0f00c597f6673cf988912fdd964013aaa37a7514c94615af3969d7b231\",\"cpsConformance\":3,\"datePublished\":\"2026-12-01T09:00:00Z\",\"generator\":\"CPS Draft 0.5 proposal vectors\",\"headline\":\"Gate of the old museum\",\"key\":\"https://a.example/.well-known/content-provenance/keys/cps-test-rfc8032-1\",\"lastSubstantiveRevision\":\"2026-12-01T09:00:00Z\",\"url\":\"https://a.example/gate\"}",
+  "canonicalRecordSha256": "21d5ed7bde9debf4c1262bd4ceb54be2346ef9c65edb41dae0f5a125b3314403",
+  "signedRecord": {
+    "@context": [
+      "https://schema.org",
+      "https://cms-provenance.org/ns/v1"
+    ],
+    "@type": "WebPage",
+    "@id": "urn:uuid:00000000-0000-4000-8000-000000000501",
+    "headline": "Gate of the old museum",
+    "author": [
+      {
+        "@type": "Person",
+        "@id": "https://orcid.org/0000-0002-1825-0097",
+        "name": "Josiah Carberry"
+      }
+    ],
+    "datePublished": "2026-12-01T09:00:00Z",
+    "lastSubstantiveRevision": "2026-12-01T09:00:00Z",
+    "generator": "CPS Draft 0.5 proposal vectors",
+    "cpsConformance": 3,
+    "key": "https://a.example/.well-known/content-provenance/keys/cps-test-rfc8032-1",
+    "contentHash": "sha256:2042fb0f00c597f6673cf988912fdd964013aaa37a7514c94615af3969d7b231",
+    "url": "https://a.example/gate",
+    "signature": {
+      "algorithm": "Ed25519",
+      "keyId": "cps-test-rfc8032-1",
+      "signatureValue": "-tWpmJJXerIz9fxUpBceNab-lmBFq68oQhunftY9vNdCKk3miG2v2vWHYEqsrzGoVUtLgSLWKak_QkJgtamaCg"
+    }
+  },
+  "valid": true,
+  "bound": true
+}

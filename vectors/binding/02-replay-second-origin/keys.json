@@ -1,0 +1,15 @@
+{
+  "keys": [
+    {
+      "keyId": "cps-test-rfc8032-1",
+      "algorithm": "Ed25519",
+      "publicKeyJwk": {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "x": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo"
+      },
+      "createdAt": "2026-12-01T00:00:00Z",
+      "retiredAt": null
+    }
+  ]
+}
